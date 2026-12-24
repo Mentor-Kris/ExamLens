@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ExamLens: PYQ Analyzer</title>
+<meta name="claude:search" content="Upload engineering previous year question papers, such as GTU papers, as PDF or photos. AI finds repeated and important questions with their marks and makes a PDF report. Also called ExamLens, a question paper analyzer with a year-wise report.">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f8;--paper:#fff;--ink:#152347;--soft:#56628a;--line:#ccd5e8;--red:#c4314b;--mark:#ffe66b;--markink:#152347;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1528;--paper:#172038;--ink:#e8edfa;--soft:#a3afd1;--line:#2d3a5e;--red:#ff7a8d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1528;--paper:#172038;--ink:#e8edfa;--soft:#a3afd1;--line:#2d3a5e;--red:#ff7a8d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin',system-ui,sans-serif}
+main{max-width:760px;margin:auto;background:var(--paper);min-height:100vh;padding:28px 18px 48px 34px;border-left:2px solid var(--red)}
+h1{font-size:2rem;font-weight:800;margin:0 0 4px;line-height:1.15}h2{font-size:1.2rem;margin:28px 0 8px}
+p{margin:6px 0;color:var(--soft)}
+input,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:9px;width:100%}
+label{display:block;font-weight:600;margin:16px 0 4px}
+button{font:inherit;font-weight:600;background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:11px 18px;margin:14px 8px 0 0;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button.plain{background:none;color:var(--red);padding:6px;margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.file{display:flex;gap:8px;margin-top:8px;align-items:center}.file span{flex:1;overflow-wrap:anywhere}.file input{width:140px}
+.q{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:12px}.q div{flex:1;min-width:0;overflow-wrap:anywhere}
+.q small{display:block;color:var(--soft)}
+.n{font-weight:800;white-space:nowrap;align-self:flex-start;background:var(--mark);color:var(--markink);padding:0 7px}
+#status{color:var(--red);font-weight:600;min-height:1.5em}
+nav{display:flex;align-items:center;gap:8px;margin-bottom:24px}nav b{font-size:1.25rem;font-weight:800;flex:1}
+a{color:var(--ink);font-weight:600}.cta{display:inline-block;background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:4px;text-decoration:none;margin:12px 0}
+mark{background:var(--mark);color:var(--markink);padding:0 4px}
+li{margin:8px 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips span{border:1px solid var(--line);border-radius:4px;padding:1px 8px;font-size:.85rem}
+[hidden]{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tabs button{margin:0;padding:7px 12px;background:none;color:var(--ink);border:1px solid var(--line)}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px}
+details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:600;cursor:pointer}
+.bar{display:grid;grid-template-columns:minmax(80px,32%) 1fr 34px;gap:8px;align-items:center;margin:7px 0;font-size:.9rem}.bar i{display:block;height:14px;background:var(--red);border-radius:3px;animation:grow .7s ease-out}
+@keyframes grow{from{width:0}}
+#load{text-align:center;margin:18px 0}.sheet{position:relative;width:90px;height:116px;margin:auto;border:2px solid var(--ink);border-radius:6px;background:repeating-linear-gradient(transparent 0 13px,var(--line) 13px 15px)}
+.sheet:after{content:"";position:absolute;width:32px;height:32px;border:5px solid var(--red);border-radius:50%;background:#ffe66b88;animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{0%,100%{left:-8px;top:6px}33%{left:60px;top:34px}66%{left:8px;top:74px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<nav><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="4" y="2" width="26" height="34" rx="4" fill="#152347" stroke="#8fa0d0"/><path d="M10 11h14M10 17h9" stroke="#fff" stroke-width="2.5"/><circle cx="25" cy="26" r="8" fill="#ffe66b" stroke="#c4314b" stroke-width="3"/><path d="M31 32l6 6" stroke="#c4314b" stroke-width="4" stroke-linecap="round"/></svg><b>ExamLens</b><a href="#home">Home</a><a href="#analyze">Analyze</a></nav>
+<section id="home">
+<h1>See what your exam keeps asking</h1>
+<p>Upload past GTU or college papers. ExamLens shows which questions come back, in which year and for how many marks.</p>
+<a class="cta" href="#analyze">Analyze my papers</a>
+<h2>How it works</h2>
+<div class="tabs" id="steps"></div><p class="box" id="stepText"></p>
+<h2>Try it: pick an exam year (example)</h2>
+<div class="tabs" id="demoYears"></div><div class="box" id="demo" role="status"></div>
+<h2>Questions students ask</h2>
+<details><summary>Will these questions surely come in my exam?</summary><p>No one can promise that. The pass plan picks questions that came back most often and prepares you for more than 23 marks, so you have a margin.</p></details>
+<details><summary>Which papers can I upload?</summary><p>GTU or private college papers, as PDF or clear photos. Use one subject at a time.</p></details>
+<details><summary>How many years should I add?</summary><p>3 to 5 years. More papers show repeats more clearly.</p></details>
+</section>
+<section id="analyze" hidden>
+<h2>Add your papers</h2>
+<p>The exam and year are read from each paper heading. Type it beside a file only if the heading does not show it.</p>
+<label for="subject">Subject name and code</label>
+<input id="subject" placeholder="e.g. Operating System 3140702">
+<label for="files">Question papers (PDF or photos)</label>
+<input id="files" type="file" multiple accept=".pdf,image/*">
+<div id="list"></div>
+<label for="extra">Or paste questions (write year and marks)</label>
+<textarea id="extra" rows="4" placeholder="Summer 2024&#10;Q1 (a) Define operating system. (3 marks)"></textarea>
+
+<button id="go">Analyze papers</button><button id="dl" disabled>Download PDF</button>
+<div id="status" role="status"></div>
+<div id="load" hidden><div class="sheet" aria-hidden="true"></div></div>
+<div id="out"></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let papers=[],report=null,sample=null,downloads=null;
+const ready=(async()=>{if(!window.claude)return;[sample,downloads]=await Promise.all([claude.use("sample"),claude.use("downloads")]);})();
+const say=t=>$("status").textContent=t;
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
+
+$("files").onchange=e=>{for(const f of e.target.files)papers.push({file:f,label:""});e.target.value="";draw();};
+function draw(){$("list").replaceChildren(...papers.map((p,i)=>{
+  const row=el("div","","file"),name=el("span",p.file.name),inp=el("input"),x=el("button","Remove","plain");
+  inp.value=p.label;inp.setAttribute("aria-label","Exam and year, optional");inp.placeholder="Year: auto";inp.oninput=()=>p.label=inp.value;
+  x.onclick=()=>{papers.splice(i,1);draw();};row.append(name,inp,x);return row;}));}
+
+async function ocr(blob){
+  const lim=await sample.limits();
+  if(!lim.images)throw new Error("Photos and scanned PDFs cannot be read here. Use a text PDF or paste the questions.");
+  const r=await sample("Type out the paper heading (exam name, season, year, date) if shown, then every exam question with its question number and marks. Only the text.",{images:[blob]});
+  return r.text;
+}
+async function read(f){
+  if(f.type.startsWith("image/"))return ocr(f);
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+  let all="";
+  for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n);
+    let t=(await page.getTextContent()).items.map(i=>i.str+(i.hasEOL?"\n":" ")).join("");
+    if(t.trim().length<80){
+      const vp=page.getViewport({scale:1.6}),c=el("canvas");c.width=vp.width;c.height=vp.height;
+      await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+      t=await ocr(await new Promise(r=>c.toBlob(r,"image/jpeg",.85)));
+    }
+    all+=t+"\n";
+  }
+  return all;
+}
+
+$("go").onclick=async()=>{
+  await ready;
+  if(!sample)return say("AI is not available here. Open this page on claude.ai while signed in.");
+  const extra=$("extra").value.trim();
+  if(!papers.length&&!extra)return say("Add at least one question paper.");
+  $("go").disabled=true;$("dl").disabled=true;$("load").hidden=false;$("out").replaceChildren();
+  try{
+    const used={},all=[],labels=[];
+    const ask=`Read the heading of this exam paper to find its exam session and year (for example "Summer 2024" or "Winter 2023"; a date also tells it). Then copy EVERY question word for word as written, including sub-parts and OR questions. Never invent a year or a question. Return only JSON: {"exam":"Summer 2024" or null,"questions":[{"paper":"exam of this question","no":"Q1(a)","q":"full question","marks":7 or null,"type":"Theory|Numerical|Program|Diagram|Short","unit":"topic"}]}`;
+    const add=async(text,label,file)=>{const a=await sample.json(`${ask}\n\n${text}`,{modelTier:"default"});
+      let l=file?(label||a.exam||`Year not found (paper ${file})`):"";
+      if(l){used[l]=(used[l]||0)+1;if(used[l]>1)l+=` (${used[l]})`;}
+      for(const x of a.questions||[]){if(!x.q)continue;x.paper=l||String(x.paper||a.exam||"Year not found (pasted)");x.id=all.length;all.push(x);if(!labels.includes(x.paper))labels.push(x.paper);}};
+    for(const [i,p] of papers.entries()){
+      say(`Reading paper ${i+1} of ${papers.length}`);
+      await add(await read(p.file),p.label.trim(),i+1);
+    }
+    if(extra)await add(extra,"",0);
+    if(!all.length)throw new Error("No questions found. Check the files or paste the questions.");
+    say("Comparing years and finding the paper pattern");
+    const a=await sample.json(`Here are exam questions as "id | paper | marks | question". Return only JSON:
+{"groups":[[ids that ask the same thing in different or same words]],"important":[{"id":0,"why":"short reason"}],"difficulty":[{"paper":"label","level":"Easy|Moderate|Hard","why":"short"}],"next":{"level":"Easy|Moderate|Hard","why":"short reason from the trend"}}
+Only groups with 2 or more ids. At most 12 important. Subject: ${$("subject").value}
+${all.map(x=>`${x.id} | ${x.paper} | ${x.marks??"?"} | ${x.q}`).join("\n")}`,{modelTier:"complex"});
+    const yr=l=>(String(l).match(/20\d\d/)||[0])[0];
+    const r={all,years:labels.sort((x,y)=>yr(x)-yr(y)||x.localeCompare(y))};r.total=r.years.length;
+    r.repeated=(a.groups||[]).map(ids=>{const seen=[...new Set(ids)].map(i=>all[i]).filter(Boolean).sort((x,y)=>r.years.indexOf(x.paper)-r.years.indexOf(y.paper));
+      return {seen,q:seen.at(-1)?.q,unit:seen.at(-1)?.unit,count:new Set(seen.map(x=>x.paper)).size};}).filter(g=>g.count>1).sort((x,y)=>y.count-x.count);
+    r.important=(a.important||[]).filter(i=>all[i.id]).map(i=>({q:r.repeated.find(g=>g.seen.includes(all[i.id]))?.q||all[i.id].q,marks:all[i.id].marks,why:i.why}));
+    r.difficulty=a.difficulty||[];r.next=a.next||{level:"Moderate",why:"Not enough data"};
+    report=r;show();$("dl").disabled=false;say(`Analysis complete for ${r.years.join(", ")}. Your PDF is ready: press Download PDF.`);
+  }catch(e){
+    say(e.code==="rate_limited"?"Usage limit reached. Try again later.":e.code?"The analysis did not finish. Try with fewer papers.":e.message);
+  }
+  $("go").disabled=false;$("load").hidden=true;
+};
+
+const times=g=>report.total>1&&g.count>=report.total?"Every paper":g.count+" times";
+const cell=(g,y)=>{const a=g.seen.filter(s=>s.paper===y);return a.length?a.map(s=>s.marks??"Asked").join(" + "):"-";};
+const target=()=>({Easy:45,Moderate:50,Hard:55})[report.next.level]||50;
+const also=x=>{const g=report.repeated.find(g=>g.seen.includes(x));const o=g?g.seen.filter(s=>s!==x&&s.paper!==x.paper):[];return o.length?o.map(s=>`${s.paper} ${s.no||""}`).join(", "):"Only this paper";};
+const ofPaper=y=>report.all.filter(x=>x.paper===y);
+const TYPES=["Theory","Numerical","Program","Diagram","Short"];
+const patternRows=()=>report.years.map(y=>{const q=ofPaper(y),d=report.difficulty.find(d=>d.paper===y)||{};return [y,q.length,...TYPES.map(t=>q.filter(x=>x.type===t).reduce((a,x)=>a+(+x.marks||0),0)),d.level||"?",d.why||""];});
+const PH=["Paper","Questions",...TYPES.map(t=>t+" marks"),"Level","Why"];
+const nextText=()=>`Next paper guess: ${report.next.level}. ${report.next.why} This is only an AI estimate.`;
+function plan(){
+  const last=g=>[...report.years].reverse().flatMap(y=>g.seen.filter(s=>s.paper===y&&s.marks)).map(s=>+s.marks)[0];
+  const pool=[...report.repeated.map(g=>({g,m:last(g),n:g.count})),...report.important.filter(i=>!report.repeated.some(g=>g.q===i.q)).map(i=>({g:{...i,seen:[]},m:+i.marks,n:1}))];
+  pool.sort((a,b)=>b.n-a.n||(b.m||0)-(a.m||0));
+  const picks=[];let sum=0;
+  for(const p of pool){if(sum>=target())break;const m=p.m||4;sum+=m;picks.push({...p,m,guess:!p.m});}
+  const past=report.years.map(y=>[y,Math.min(70,picks.reduce((t,p)=>t+p.g.seen.filter(s=>s.paper===y).reduce((a,s)=>a+(+s.marks||0),0),0))]);
+  const units={};report.repeated.forEach(g=>{const u=g.unit||"Other";units[u]=(units[u]||0)+1;});
+  return {picks,sum,past,units:Object.entries(units).sort((a,b)=>b[1]-a[1]).slice(0,10)};
+}
+const inYear=y=>report.repeated.filter(g=>cell(g,y)!=="-");
+const item=(box,q,sub,tag)=>{const row=el("div","","q"),d=el("div",q);d.append(el("small",sub));row.append(d,el("span",tag,"n"));box.append(row);};
+function bars(box,data,max){data.forEach(([k,v])=>{const r=el("div","","bar"),t=el("div"),i=el("i");i.style.width=(v/max*100)+"%";t.append(i);r.append(el("span",k),t,el("b",String(v)));box.append(r);});}
+function tabs(host,names,pick){host.replaceChildren(...names.map((n,i)=>{const b=el("button",n);b.type="button";b.onclick=()=>{[...host.children].forEach(c=>c.setAttribute("aria-pressed",c===b));pick(i);};return b;}));host.firstChild?.click();}
+const note=p=>`Prepare these ${p.picks.length} questions (${p.sum} marks) to aim well above 23 of 70. This is based on past papers and is not a guarantee.`;
+const COL=["#c4314b","#2457c5","#e8a200","#1f8a70","#7b4bb7","#e06a2c","#0f8fb3","#8a8f2a"];
+const slices=()=>report.repeated.map(g=>({q:g.q,v:g.seen.reduce((a,x)=>a+(+x.marks||0),0)||g.count,years:report.years.filter(y=>cell(g,y)!=="-").join(", ")})).sort((a,b)=>b.v-a.v).slice(0,8);
+function donut(data){const c=el("canvas");c.width=c.height=500;const x=c.getContext("2d"),sum=data.reduce((a,d)=>a+d.v,0);let a=-Math.PI/2;
+  data.forEach((d,i)=>{const b=a+d.v/sum*Math.PI*2;x.beginPath();x.arc(250,250,240,a,b);x.arc(250,250,115,b,a,true);x.fillStyle=COL[i];x.fill();
+    const m=(a+b)/2;x.fillStyle="#fff";x.font="bold 30px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(i+1,250+177*Math.cos(m),250+177*Math.sin(m));a=b;});return c;}
+function show(){
+  const out=$("out"),nav=el("div","","tabs"),body=el("div");out.replaceChildren(el("h2","Your analysis: "+report.years.join(", ")),nav,body);
+  const p=plan();
+  tabs(nav,["Pass plan","All questions","Chart","Important","Pattern and next paper"],t=>{
+    body.replaceChildren();
+    if(t===0){body.append(el("p",note(p)));p.picks.forEach((x,i)=>item(body,`${i+1}. ${x.g.q}`,x.n>1?`Came in ${x.n} papers`:"Important",x.m+(x.guess?" marks (assumed)":" marks")));}
+    if(t===1)report.years.forEach(y=>{body.append(el("h2",y));ofPaper(y).forEach(x=>item(body,`${x.no||""} ${x.q}`,"Also asked in: "+also(x),(x.marks??"?")+" marks"));});
+    if(t===4){body.append(el("p",nextText()));patternRows().forEach(r=>item(body,r[0],`${r[1]} questions. ${TYPES.map((t,i)=>r[i+2]?`${t} ${r[i+2]} marks`:"").filter(Boolean).join(", ")}. ${r.at(-1)}`,r.at(-2)));}
+    if(t===2){const d=slices();if(!d.length){body.append(el("p","No repeated questions to chart."));return;}
+      body.append(el("h2","Top repeated questions"),el("p","Bigger slice means more total marks across your papers."));const c=donut(d);c.style.cssText="display:block;width:min(100%,300px);margin:auto";body.append(c);
+      d.forEach((x,i)=>{item(body,x.q,"Asked in: "+x.years,String(i+1));const n=body.lastChild.lastChild;n.style.background=COL[i];n.style.color="#fff";});}
+    if(t===3)report.important.forEach(g=>item(body,g.q,g.why||"",(g.marks??"?")+" marks"));
+  });
+}
+
+$("dl").onclick=async()=>{
+  const doc=new jspdf.jsPDF({orientation:"landscape"}),p=plan(),navy=[21,35,71],red=[196,49,75],yellow=[255,230,107];
+  const clean=s=>String(s??"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/[^\x20-\x7e\n]/g,"?");
+  let y=38;
+  const head=t=>{if(y>165){doc.addPage();y=18;}doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(...navy);doc.text(clean(t),14,y);y+=4;};
+  const table=(h,rows,opts={})=>{doc.autoTable({startY:y,head:[h.map(clean)],body:rows.map(r=>r.map(clean)),theme:"striped",styles:{fontSize:10,cellPadding:3,valign:"middle"},headStyles:{fillColor:navy},margin:{left:14,right:14,bottom:16},rowPageBreak:"avoid",...opts});y=doc.lastAutoTable.finalY+12;};
+  doc.setFillColor(...navy);doc.rect(0,0,297,26,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("ExamLens",14,12);
+  doc.setFontSize(11);doc.setFont("helvetica","normal");doc.text(doc.splitTextToSize(clean(`${$("subject").value||"Question paper analysis"} | ${report.years.join(", ")}`),268)[0],14,20);
+  head(`Study these to pass (${p.sum} marks prepared, 23 needed)`);
+  table(["No.","Question","Marks","Asked in"],p.picks.map((x,i)=>[i+1,x.g.q,x.m+(x.guess?" (assumed)":""),report.years.filter(v=>x.g.seen.some(s=>s.paper===v)).join(", ")||"Important"]),{columnStyles:{0:{cellWidth:12},1:{cellWidth:185},2:{cellWidth:22}}});
+  if(report.repeated.length){
+    head("Repeated questions and the year asked");
+    table(["Question","Year asked (marks)"],report.repeated.map(g=>[g.q,report.years.filter(v=>cell(g,v)!=="-").map(v=>`${v} (${cell(g,v)})`).join("\n")]),{columnStyles:{0:{cellWidth:200}}});
+    const d=slices();doc.addPage();y=18;head("Top repeated questions (bigger slice = more marks)");
+    doc.addImage(donut(d).toDataURL("image/png"),"PNG",14,y+4,80,80);
+    table(["No.","Question","Asked in"],d.map((x,i)=>[i+1,x.q,x.years]),{margin:{left:102,right:14,bottom:16},columnStyles:{0:{cellWidth:12},2:{cellWidth:38}},didParseCell:c=>{if(c.section==="body"&&c.column.index===0){c.cell.styles.fillColor=COL[c.row.index];c.cell.styles.textColor=255;c.cell.styles.fontStyle="bold";}}});
+  }
+  y=Math.max(y,110);head("Next paper");table(["Guess","Reason (AI estimate, not certain)"],[[report.next.level,report.next.why]],{columnStyles:{0:{cellWidth:30}}});
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Page ${i} of ${pages}`,270,203);}
+  try{if(downloads)await downloads.save({filename:"examlens-report.pdf",data:doc.output("blob")});else doc.save("examlens-report.pdf");}
+  catch(e){say("The PDF was not saved. Press Download PDF to try again.");}
+};
+const stepInfo=["Upload 3 to 5 years of papers for one subject, as PDF or photos.","AI groups questions that ask the same thing, even in different words.","See the pass plan and charts, then download your PDF report."];
+tabs($("steps"),["1. Upload","2. Analyze","3. Study"],i=>$("stepText").textContent=stepInfo[i]);
+tabs($("demoYears"),["2023","2024","2025"],i=>$("demo").textContent=["Deadlock conditions, 7 marks. Paging, 4 marks.","Deadlock conditions, 4 marks. CPU scheduling, 7 marks.","Deadlock conditions, 7 marks. Paging, 7 marks."][i]);
+const route=()=>{const a=location.hash==="#analyze";$("analyze").hidden=!a;$("home").hidden=a;scrollTo(0,0);};
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
